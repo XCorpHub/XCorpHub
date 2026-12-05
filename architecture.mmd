@@ -1,0 +1,57 @@
+flowchart TB
+  subgraph sources["Sources"]
+    direction LR
+    XSRC["X"]
+    NEWS["News feeds"]
+    FIL["Filings"]
+    INBOX["Inbox / drop"]
+  end
+
+  INTAKE["Intake Lambdas<br/>lead-intake · local-news · filings · inbox-events"]
+
+  subgraph orch["Event-driven orchestration"]
+    direction LR
+    BUS["EventBridge event bus<br/>xcorphub-events"]
+    SCH["EventBridge Scheduler<br/>and EventBridge rules"]
+  end
+
+  subgraph core["Serverless backend"]
+    direction LR
+    API["API Lambda"]
+    DB[("DynamoDB<br/>Tickets · Leads · Facts<br/>Config · Events / Logs")]
+  end
+
+  subgraph actors["Grok Bots, via bot API keys, and the web app"]
+    direction LR
+    RADAR["Radar"]
+    WRITER["Writer"]
+    AL["Algorithm Bot"]
+    RENDER["Render Bot"]
+    WEB["Web app<br/>S3 + CloudFront + Route 53"]
+  end
+
+  JOE["Joe reviews and posts"]
+  XPOST["X"]
+  MATCH["Post auto-match and analytics"]
+  SITE["Public site · xcorphub.com<br/>S3 + CloudFront + Route 53"]
+
+  XSRC --> INTAKE
+  NEWS --> INTAKE
+  FIL --> INTAKE
+  INBOX --> INTAKE
+  INTAKE --> BUS
+  INTAKE --> SCH
+  SCH -.-> INTAKE
+  BUS --> API
+  SCH --> API
+  API <--> DB
+  API --> RADAR
+  API --> WRITER
+  API --> AL
+  API --> RENDER
+  API --> WEB
+  WEB --> JOE
+  JOE --> XPOST
+  XPOST --> MATCH
+  MATCH --> API
+  MATCH --> SITE
